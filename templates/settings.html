@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Food Chatbot - Preferences 🍜</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #ff6b6b;
+            --primary-hover: #ff5252;
+            --focus-glow: rgba(78, 205, 196, 0.15);
+            --focus-border: #4ecdc4;
+            --bg-color: #f0f2f5;
+            --card-bg: #ffffff;
+            --text-dark: #2c3e50;
+            --text-light: #7f8c8d;
+            --input-bg: #f4f6f8;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+            padding: 40px 20px;
+            color: var(--text-dark);
+        }
+
+        .settings-container {
+            width: 100%;
+            max-width: 560px;
+            background-color: var(--card-bg);
+            border-radius: 24px;
+            box-shadow: 0 12px 32px rgba(0,0,0,0.08), 0 2px 6px rgba(0,0,0,0.04);
+            overflow: hidden;
+            border: 1px solid rgba(255,255,255,0.5);
+        }
+
+        .settings-header {
+            background-color: #ffffff;
+            padding: 24px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #f0f0f0;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .settings-header h1 { 
+            font-size: 1.35rem; 
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .settings-header .back-link {
+            color: var(--text-light);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 12px;
+            border-radius: 12px;
+            background-color: var(--input-bg);
+            transition: all 0.2s ease;
+        }
+
+        .settings-header .back-link:hover { 
+            background-color: #e2e8f0;
+            color: var(--text-dark);
+        }
+
+        .onboarding-banner {
+            background-color: #fff8e6;
+            border-bottom: 1px solid #ffecb3;
+            padding: 16px 30px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: #d97706;
+            display: none;
+            line-height: 1.5;
+        }
+        .onboarding-banner.visible { display: block; }
+
+        .settings-body { padding: 30px; }
+
+        .section {
+            margin-bottom: 32px;
+        }
+        
+        .section-title {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: var(--text-dark);
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        .section-desc {
+            font-size: 0.85rem;
+            color: var(--text-light);
+            margin-bottom: 14px;
+        }
+
+        /* Tag input styling */
+        .tag-input-container {
+            background-color: var(--input-bg);
+            border: 1px solid transparent;
+            border-radius: 16px;
+            padding: 10px 14px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            min-height: 52px;
+            cursor: text;
+            transition: all 0.3s ease;
+        }
+        
+        .tag-input-container:focus-within {
+            background-color: #ffffff;
+            border-color: var(--focus-border);
+            box-shadow: 0 0 0 4px var(--focus-glow);
+        }
+
+        .tag {
+            background-color: var(--primary);
+            color: white;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            animation: fadeIn 0.2s cubic-bezier(0.39, 0.575, 0.565, 1);
+            box-shadow: 0 2px 6px rgba(255, 107, 107, 0.2);
+        }
+        
+        .tag .remove-tag {
+            cursor: pointer;
+            background-color: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            width: 18px;
+            height: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+            transition: all 0.2s ease;
+        }
+        
+        .tag .remove-tag:hover { 
+            background-color: rgba(255, 255, 255, 0.4); 
+        }
+
+        .tag-input {
+            border: none;
+            background: transparent;
+            outline: none;
+            font-size: 0.95rem;
+            font-family: inherit;
+            flex: 1;
+            min-width: 120px;
+            padding: 4px;
+            color: var(--text-dark);
+        }
+        
+        .tag-input::placeholder { color: #a0aab5; }
+
+        /* Preset chip buttons */
+        .presets {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 12px;
+        }
+        
+        .preset-chip, .select-option {
+            background-color: var(--input-bg);
+            border: 1px solid transparent;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-family: inherit;
+            color: var(--text-light);
+        }
+        
+        .preset-chip:hover, .select-option:hover {
+            background-color: #ffe8e8;
+            color: var(--primary-hover);
+        }
+        
+        .preset-chip.selected, .select-option.selected {
+            background-color: var(--primary);
+            color: white;
+            box-shadow: 0 4px 10px rgba(255, 107, 107, 0.25);
+            transform: translateY(-1px);
+        }
+
+        .select-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        /* Text area */
+        .pref-textarea {
+            width: 100%;
+            padding: 16px 18px;
+            background-color: var(--input-bg);
+            border: 1px solid transparent;
+            border-radius: 16px;
+            font-size: 0.95rem;
+            font-family: inherit;
+            outline: none;
+            resize: vertical;
+            min-height: 100px;
+            transition: all 0.3s ease;
+            color: var(--text-dark);
+        }
+        
+        .pref-textarea:focus { 
+            background-color: #ffffff;
+            border-color: var(--focus-border);
+            box-shadow: 0 0 0 4px var(--focus-glow);
+        }
+        
+        .pref-textarea::placeholder { color: #a0aab5; }
+
+        /* Buttons */
+        .btn-row {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+            border-top: 1px solid #f0f0f0;
+            padding-top: 24px;
+        }
+        
+        .save-btn {
+            flex: 1;
+            padding: 16px;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 16px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-family: inherit;
+            box-shadow: 0 4px 12px rgba(255, 107, 107, 0.25);
+        }
+        
+        .save-btn:hover { 
+            background-color: var(--primary-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(255, 107, 107, 0.35);
+        }
+        
+        .save-btn:active { transform: translateY(0); }
+        
+        .save-btn:disabled { 
+            background-color: #cbd5e1; 
+            box-shadow: none;
+            cursor: not-allowed; 
+            transform: none;
+        }
+
+        .skip-btn {
+            padding: 16px 24px;
+            background-color: var(--input-bg);
+            color: var(--text-light);
+            border: none;
+            border-radius: 16px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-family: inherit;
+        }
+        
+        .skip-btn:hover { 
+            background-color: #e2e8f0; 
+            color: var(--text-dark);
+        }
+
+        .msg-toast {
+            padding: 14px 18px;
+            border-radius: 12px;
+            margin-bottom: 24px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        .msg-toast.error {
+            background-color: #fef2f2;
+            color: #ef4444;
+            border: 1px solid #fee2e2;
+            display: block;
+        }
+        
+        .msg-toast.success {
+            background-color: #f0fdf4;
+            color: #22c55e;
+            border: 1px solid #dcfce7;
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 500px) {
+            body { padding: 0; }
+            .settings-container {
+                border-radius: 0;
+                border: none;
+                min-height: 100vh;
+            }
+            .settings-header { padding: 20px; }
+            .settings-body { padding: 20px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="settings-container">
+    <div class="settings-header">
+        <h1><span>⚙️</span> Food Preferences</h1>
+        <a href="/" class="back-link" id="back-link">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+            Back
+        </a>
+    </div>
+
+    <div class="onboarding-banner" id="onboarding-banner">
+        Welcome! Set up your food preferences so I can give you better recommendations. You can always change these later.
+    </div>
+
+    <div class="settings-body">
+        <div class="msg-toast" id="save-msg"></div>
+
+        <div class="section">
+            <div class="section-title">Food Allergies</div>
+            <div class="section-desc">Add any ingredients or foods you're allergic to</div>
+            <div class="tag-input-container" id="allergy-tags" onclick="document.getElementById('allergy-input').focus()">
+                <input type="text" class="tag-input" id="allergy-input" placeholder="Type and press Enter...">
+            </div>
+            <div class="presets" id="allergy-presets">
+                <button class="preset-chip" data-target="allergy" data-value="Peanuts">Peanuts</button>
+                <button class="preset-chip" data-target="allergy" data-value="Shellfish">Shellfish</button>
+                <button class="preset-chip" data-target="allergy" data-value="Dairy">Dairy</button>
+                <button class="preset-chip" data-target="allergy" data-value="Gluten">Gluten</button>
+                <button class="preset-chip" data-target="allergy" data-value="Eggs">Eggs</button>
+                <button class="preset-chip" data-target="allergy" data-value="Soy">Soy</button>
+            </div>
+        </div>
+
+        <div class="section">
+            <div class="section-title">Favourite Cuisines</div>
+            <div class="section-desc">Pick your favourite types of food</div>
+            <div class="tag-input-container" id="cuisine-tags" onclick="document.getElementById('cuisine-input').focus()">
+                <input type="text" class="tag-input" id="cuisine-input" placeholder="Type and press Enter...">
+            </div>
+            <div class="presets" id="cuisine-presets">
+                <button class="preset-chip" data-target="cuisine" data-value="Chinese">Chinese</button>
+                <button class="preset-chip" data-target="cuisine" data-value="Malay">Malay</button>
+                <button class="preset-chip" data-target="cuisine" data-value="Indian">Indian</button>
+                <button class="preset-chip" data-target="cuisine" data-value="Japanese">Japanese</button>
+                <button class="preset-chip" data-target="cuisine" data-value="Korean">Korean</button>
+                <button class="preset-chip" data-target="cuisine" data-value="Thai">Thai</button>
+                <button class="preset-chip" data-target="cuisine" data-value="Western">Western</button>
+                <button class="preset-chip" data-target="cuisine" data-value="Peranakan">Peranakan</button>
+            </div>
+        </div>
+
+        <div class="section">
+            <div class="section-title">Dietary Preferences</div>
+            <div class="section-desc">Select all that apply</div>
+            <div class="select-group" id="diet-options">
+                <button class="select-option" data-value="Halal">Halal</button>
+                <button class="select-option" data-value="Vegetarian">Vegetarian</button>
+                <button class="select-option" data-value="Vegan">Vegan</button>
+                <button class="select-option" data-value="Pescatarian">Pescatarian</button>
+                <button class="select-option" data-value="No Pork">No Pork</button>
+                <button class="select-option" data-value="No Beef">No Beef</button>
+                <button class="select-option" data-value="Low Carb">Low Carb</button>
+                <button class="select-option" data-value="Keto">Keto</button>
+            </div>
+        </div>
+
+        <div class="section">
+            <div class="section-title">Budget Range</div>
+            <div class="section-desc">How much do you usually spend per meal?</div>
+            <div class="select-group" id="budget-options">
+                <button class="select-option selected" data-value="Any">Any</button>
+                <button class="select-option" data-value="$5 and under">$5 &amp; under</button>
+                <button class="select-option" data-value="$5-$10">$5–$10</button>
+                <button class="select-option" data-value="$10-$20">$10–$20</button>
+                <button class="select-option" data-value="$20-$50">$20–$50</button>
+                <button class="select-option" data-value="$50+">$50+</button>
+            </div>
+        </div>
+
+        <div class="section">
+            <div class="section-title">Spice Tolerance</div>
+            <div class="section-desc">How spicy can you handle?</div>
+            <div class="select-group" id="spice-options">
+                <button class="select-option selected" data-value="Any">Any</button>
+                <button class="select-option" data-value="No Spice">No spice</button>
+                <button class="select-option" data-value="Mild">Mild</button>
+                <button class="select-option" data-value="Medium">Medium</button>
+                <button class="select-option" data-value="Spicy">Spicy 🔥</button>
+                <button class="select-option" data-value="Extra Spicy">Extra Spicy 🔥🔥</button>
+            </div>
+        </div>
+
+        <div class="section">
+            <div class="section-title">Preferred Area</div>
+            <div class="section-desc">Where do you usually eat? (e.g. Ang Mo Kio, Jurong East, CBD)</div>
+            <div class="tag-input-container" id="location-tags" onclick="document.getElementById('location-input').focus()">
+                <input type="text" class="tag-input" id="location-input" placeholder="Type area and press Enter...">
+            </div>
+        </div>
+
+        <div class="section">
+            <div class="section-title">Anything Else?</div>
+            <div class="section-desc">Any other food preferences the chatbot should know about</div>
+            <textarea class="pref-textarea" id="notes-input" placeholder="e.g. I prefer air-conditioned places, I love desserts, I don't like queuing..."></textarea>
+        </div>
+
+        <div class="btn-row">
+            <button class="save-btn" id="save-btn" onclick="saveSettings()">Save Preferences</button>
+            <button class="skip-btn" id="skip-btn" onclick="skipSettings()" style="display:none;">Skip for now</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Tag Input Logic
+    const tagData = {
+        allergy: [],
+        cuisine: [],
+        location: []
+    };
+
+    function createTag(category, value) {
+        value = value.trim();
+        if (!value) return;
+        // Prevent duplicates (case-insensitive)
+        if (tagData[category].some(t => t.toLowerCase() === value.toLowerCase())) return;
+
+        tagData[category].push(value);
+        renderTags(category);
+
+        // Highlight matching preset chip
+        document.querySelectorAll(`.preset-chip[data-target="${category}"]`).forEach(chip => {
+            if (chip.dataset.value.toLowerCase() === value.toLowerCase()) {
+                chip.classList.add('selected');
+            }
+        });
+    }
+
+    function removeTag(category, index) {
+        const removed = tagData[category].splice(index, 1)[0];
+        renderTags(category);
+
+        // Un-highlight preset chip
+        document.querySelectorAll(`.preset-chip[data-target="${category}"]`).forEach(chip => {
+            if (chip.dataset.value.toLowerCase() === removed.toLowerCase()) {
+                chip.classList.remove('selected');
+            }
+        });
+    }
+
+    function renderTags(category) {
+        const container = document.getElementById(`${category}-tags`);
+        const input = document.getElementById(`${category}-input`);
+
+        // Remove existing tags
+        container.querySelectorAll('.tag').forEach(t => t.remove());
+
+        tagData[category].forEach((val, idx) => {
+            const tag = document.createElement('span');
+            tag.className = 'tag';
+            tag.innerHTML = `${val} <span class="remove-tag" onclick="removeTag('${category}', ${idx})">&times;</span>`;
+            container.insertBefore(tag, input);
+        });
+    }
+
+    // Handle Enter key on tag inputs
+    ['allergy', 'cuisine', 'location'].forEach(category => {
+        document.getElementById(`${category}-input`).addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                createTag(category, this.value);
+                this.value = '';
+            }
+        });
+    });
+
+    // Handle preset chip clicks
+    document.querySelectorAll('.preset-chip').forEach(chip => {
+        chip.addEventListener('click', function() {
+            const category = this.dataset.target;
+            const value = this.dataset.value;
+            if (this.classList.contains('selected')) {
+                const idx = tagData[category].findIndex(t => t.toLowerCase() === value.toLowerCase());
+                if (idx !== -1) removeTag(category, idx);
+            } else {
+                createTag(category, value);
+            }
+        });
+    });
+
+    // Handle multi-select option clicks
+    document.querySelectorAll('#diet-options .select-option').forEach(btn => {
+        btn.addEventListener('click', () => btn.classList.toggle('selected'));
+    });
+    document.querySelectorAll('#budget-options .select-option').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('#budget-options .select-option').forEach(b => b.classList.remove('selected'));
+            btn.classList.add('selected');
+        });
+    });
+    document.querySelectorAll('#spice-options .select-option').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('#spice-options .select-option').forEach(b => b.classList.remove('selected'));
+            btn.classList.add('selected');
+        });
+    });
+
+
+    // Load Existing Settings
+    window.addEventListener('DOMContentLoaded', async () => {
+        const params = new URLSearchParams(window.location.search);
+        if (params.get('onboarding') === '1') {
+            document.getElementById('onboarding-banner').classList.add('visible');
+            document.getElementById('skip-btn').style.display = 'block';
+            document.getElementById('back-link').style.display = 'none';
+        }
+
+        // Load existing preferences
+        try {
+            const res = await fetch('/settings/data');
+            const data = await res.json();
+            if (data.preferences) {
+                const prefs = data.preferences;
+
+                // Allergies
+                if (prefs.allergy) {
+                    prefs.allergy.forEach(v => createTag('allergy', v));
+                }
+                // Cuisines
+                if (prefs.cuisine) {
+                    prefs.cuisine.forEach(v => createTag('cuisine', v));
+                }
+                // Location
+                if (prefs.location) {
+                    prefs.location.forEach(v => createTag('location', v));
+                }
+                // Diet
+                if (prefs.diet) {
+                    prefs.diet.forEach(v => {
+                        document.querySelectorAll('#diet-options .select-option').forEach(btn => {
+                            if (btn.dataset.value.toLowerCase() === v.toLowerCase()) {
+                                btn.classList.add('selected');
+                            }
+                        });
+                    });
+                }
+                // Budget
+                document.querySelectorAll('#budget-options .select-option').forEach(b => b.classList.remove('selected'));
+                const budgetVal = (prefs.budget && prefs.budget.length > 0) ? prefs.budget[0] : 'Any';
+                document.querySelectorAll('#budget-options .select-option').forEach(btn => {
+                    if (btn.dataset.value === budgetVal) btn.classList.add('selected');
+                });
+                // Spice
+                document.querySelectorAll('#spice-options .select-option').forEach(b => b.classList.remove('selected'));
+                const spiceVal = (prefs.spice && prefs.spice.length > 0) ? prefs.spice[0] : 'Any';
+                document.querySelectorAll('#spice-options .select-option').forEach(btn => {
+                    if (btn.dataset.value === spiceVal) btn.classList.add('selected');
+                });
+                // Notes
+                if (prefs.notes && prefs.notes.length > 0) {
+                    document.getElementById('notes-input').value = prefs.notes.join('\n');
+                }
+            }
+        } catch (e) {
+            console.error('Failed to load preferences:', e);
+        }
+    });
+
+
+    // Save/Skip
+    function collectPreferences() {
+        const prefs = {};
+
+        // Allergies
+        if (tagData.allergy.length > 0) prefs.allergy = tagData.allergy;
+        // Cuisines
+        if (tagData.cuisine.length > 0) prefs.cuisine = tagData.cuisine;
+        // Location
+        if (tagData.location.length > 0) prefs.location = tagData.location;
+
+        // Diet (multi-select)
+        const dietVals = [];
+        document.querySelectorAll('#diet-options .select-option.selected').forEach(btn => {
+            dietVals.push(btn.dataset.value);
+        });
+        if (dietVals.length > 0) prefs.diet = dietVals;
+
+        // Budget (single-select)
+        const budgetBtn = document.querySelector('#budget-options .select-option.selected');
+        if (budgetBtn && budgetBtn.dataset.value !== 'Any') prefs.budget = [budgetBtn.dataset.value];
+
+        // Spice (single-select)
+        const spiceBtn = document.querySelector('#spice-options .select-option.selected');
+        if (spiceBtn && spiceBtn.dataset.value !== 'Any') prefs.spice = [spiceBtn.dataset.value];
+
+        // Notes
+        const notes = document.getElementById('notes-input').value.trim();
+        if (notes) prefs.notes = [notes];
+
+        return prefs;
+    }
+
+    async function saveSettings() {
+        const btn = document.getElementById('save-btn');
+        btn.disabled = true;
+        btn.textContent = 'Saving...';
+
+        const prefs = collectPreferences();
+
+        try {
+            const res = await fetch('/settings/save', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ preferences: prefs })
+            });
+            const data = await res.json();
+
+            if (data.success) {
+                const msgEl = document.getElementById('save-msg');
+                msgEl.textContent = 'Preferences saved!';
+                msgEl.className = 'msg-toast success';
+
+                const params = new URLSearchParams(window.location.search);
+                if (params.get('onboarding') === '1') {
+                    setTimeout(() => window.location.href = '/', 800);
+                } else {
+                    setTimeout(() => { msgEl.className = 'msg-toast'; }, 2500);
+                }
+            } else {
+                showToast(data.error || 'Failed to save', 'error');
+            }
+        } catch (e) {
+            showToast('Could not connect to server', 'error');
+        } finally {
+            btn.disabled = false;
+            btn.textContent = 'Save Preferences';
+        }
+    }
+
+    async function skipSettings() {
+        try {
+            await fetch('/settings/save', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ preferences: {}, skip: true })
+            });
+        } catch (e) {  }
+        window.location.href = '/';
+    }
+
+    function showToast(text, type) {
+        const el = document.getElementById('save-msg');
+        el.textContent = text;
+        el.className = `msg-toast ${type}`;
+        setTimeout(() => { el.className = 'msg-toast'; }, 3000);
+    }
+</script>
+</body>
+</html>
